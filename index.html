@@ -14,6 +14,16 @@
 </head>
 <body>
 
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-content">
+            <div class="loading-image-wrapper">
+                <img src="outline.png" alt="Temple" class="loading-image" id="loadingImage">
+            </div>
+            <div class="loading-text">Loading...</div>
+        </div>
+    </div>
+
     <div class="lang-container">
         <button class="lang-btn" onclick="toggleLang()">
             <span id="currentLangIcon">ॐ</span> 
@@ -28,8 +38,13 @@
 
     <div class="cursor-dot" id="cursorDot"></div>
     <div class="cursor-outline" id="cursorOutline"></div>
-    <canvas id="starCanvas"></canvas>
-    
+
+    <div class="scroll-video-background" id="scrollVideoBackground">
+        <video id="scrollVideo" preload="auto" muted playsinline>
+            <source src="jaga2_optimized.mp4" type="video/mp4">
+        </video>
+    </div>
+
     <div class="chakra-container">
         <div class="ring ring-outer" id="ring1">
             <span class="rashi-text" style="--i:0">मेष</span> <span class="rashi-text" style="--i:1">वृषभ</span> <span class="rashi-text" style="--i:2">मिथुन</span> <span class="rashi-text" style="--i:3">कर्क</span> 
