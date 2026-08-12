@@ -1,3 +1,18 @@
+// --- LOADING SCREEN ---
+window.addEventListener('load', () => {
+    const loadingScreen = document.getElementById('loadingScreen');
+
+    // Wait 5 seconds then fade out
+    setTimeout(() => {
+        loadingScreen.classList.add('fade-out');
+
+        // Remove from DOM after fade completes
+        setTimeout(() => {
+            loadingScreen.style.display = 'none';
+        }, 500);
+    }, 5000);
+});
+
 // --- TRANSLATIONS ---
 const translations = {
     en: {
@@ -115,46 +130,19 @@ function changeLanguage(lang) {
     document.getElementById('langBtnText').innerText = lang === 'en' ? 'English' : (lang === 'hi' ? 'हिंदी' : 'ଓଡ଼ିଆ');
 }
 
-// --- ANIMATION ENGINE ---
-const canvas = document.getElementById('starCanvas');
-const ctx = canvas.getContext('2d');
-let width, height, centerX, centerY, stars = [];
-const numStars = 300, starSpeed = 2, fov = 300;
-
-function initStars() {
-    width = window.innerWidth; height = window.innerHeight;
-    centerX = width / 2; centerY = height / 2;
-    canvas.width = width; canvas.height = height;
-    stars = [];
-    for(let i=0; i<numStars; i++) stars.push({ x: (Math.random()-0.5)*width*1.5, y: (Math.random()-0.5)*height*1.5, z: Math.random()*width });
-}
-
-function animateWarp() {
-    ctx.clearRect(0, 0, width, height);
-    stars.forEach(star => {
-        star.z -= starSpeed;
-        if (star.z <= 0) { star.x = (Math.random()-0.5)*width*1.5; star.y = (Math.random()-0.5)*height*1.5; star.z = width; }
-        const scale = fov / star.z;
-        const sx = star.x * scale + centerX;
-        const sy = star.y * scale + centerY;
-        const size = (1 - star.z / width) * 3;
-        const opacity = (1 - star.z / width);
-        if (sx>0 && sx<width && sy>0 && sy<height) {
-            ctx.fillStyle = `rgba(255, 200, 50, ${opacity})`;
-            ctx.beginPath(); ctx.arc(sx, sy, size, 0, Math.PI*2); ctx.fill();
-        }
-    });
+// --- CHAKRA ROTATION ---
+function animateChakra() {
     const scroll = window.scrollY;
-    const time = performance.now() * 0.005; 
-    const r1 = time + (scroll * 0.15);  
-    const r2 = -time + (scroll * -0.1); 
-    const r3 = time + (scroll * 0.05);  
+    const time = performance.now() * 0.005;
+    const r1 = time + (scroll * 0.15);
+    const r2 = -time + (scroll * -0.1);
+    const r3 = time + (scroll * 0.05);
     document.getElementById('ring1').style.transform = `rotate(${r1}deg)`;
     document.getElementById('ring2').style.transform = `rotate(${r2}deg)`;
     document.getElementById('ring3').style.transform = `rotate(${r3}deg)`;
-    requestAnimationFrame(animateWarp);
+    requestAnimationFrame(animateChakra);
 }
-initStars(); animateWarp(); window.addEventListener('resize', initStars);
+animateChakra();
 
 // --- CURSOR LOGIC ---
 const cursorDot = document.getElementById('cursorDot');
@@ -183,7 +171,57 @@ window.addEventListener('scroll', () => {
     reveals.forEach(card => {
         if(card.getBoundingClientRect().top < trigger) card.classList.add('visible');
     });
-
 });
 
+// --- SCROLL-DRIVEN VIDEO ---
+const scrollVideo = document.getElementById('scrollVideo');
+const scrollVideoBackground = document.getElementById('scrollVideoBackground');
+
+if (scrollVideo && scrollVideoBackground) {
+    let videoReady = false;
+
+    // Wait for video metadata to load
+    scrollVideo.addEventListener('loadedmetadata', () => {
+        videoReady = true;
+        console.log('Video loaded, duration:', scrollVideo.duration);
+    });
+
+    scrollVideo.addEventListener('error', (e) => {
+        console.error('Video loading error:', e);
+    });
+
+    // Scroll handler with RAF for smooth performance
+    let ticking = false;
+
+    function updateVideoTime() {
+        if (!videoReady) return;
+
+        const scrollPosition = window.scrollY;
+        const documentHeight = document.documentElement.scrollHeight - window.innerHeight;
+
+        // Calculate scroll progress from 0 to 1
+        const scrollProgress = Math.max(0, Math.min(1, scrollPosition / documentHeight));
+
+        // Map scroll progress to video time
+        const videoDuration = scrollVideo.duration;
+        const targetTime = scrollProgress * videoDuration;
+
+        // Update video currentTime based on scroll
+        if (!isNaN(targetTime) && isFinite(targetTime)) {
+            scrollVideo.currentTime = targetTime;
+        }
+
+        ticking = false;
+    }
+
+    window.addEventListener('scroll', () => {
+        if (!ticking) {
+            window.requestAnimationFrame(updateVideoTime);
+            ticking = true;
+        }
+    });
+
+    // Ensure video is ready
+    scrollVideo.load();
+}
 
